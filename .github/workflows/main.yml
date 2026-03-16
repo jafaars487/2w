@@ -1,41 +1,33 @@
 name: Build and Release EXE
 
-on: [push]
+on:
+  push:
+  pull_request:
 
 jobs:
   build:
     runs-on: windows-latest
 
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v2
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-    - name: Set up MSVC
-      uses: ilammy/msvc-dev-cmd@v1
+      - name: Set up MSVC
+        uses: ilammy/msvc-dev-cmd@v1
 
-    - name: Install dependencies
-      run: |
-        choco install cmake -y
-        choco install ninja -y
-        git clone https://github.com/troldal/OpenXLSX.git
+      - name: Install dependencies
+        run: |
+          choco install cmake -y
+          choco install ninja -y
+          git clone --depth 1 https://github.com/troldal/OpenXLSX.git
 
-    - name: Build OpenXLSX
-      run: |
-        cd OpenXLSX
-        mkdir build
-        cd build
-        cmake -G Ninja ..
-        cmake --build . --config Release
+      - name: Configure and build project
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --config Release
 
-    - name: Build project
-      run: |
-        mkdir build
-        cd build
-        cmake -G Ninja -DOpenXLSX_DIR=../OpenXLSX/build ..
-        cmake --build . --config Release
-
-    - name: Archive build
-      uses: actions/upload-artifact@v2
-      with:
-        name: add_record_exe
-        path: build/Release/add_record.exe
+      - name: Archive build
+        uses: actions/upload-artifact@v4
+        with:
+          name: add_record_exe
+          path: build/add_record.exe
